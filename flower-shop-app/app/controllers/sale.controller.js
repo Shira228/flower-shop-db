@@ -1,5 +1,7 @@
 const db = require("../models");
 const Sale = db.sale;
+const SaleItem = db.saleItem;
+const { QueryTypes } = require("sequelize");
 
 exports.create = (req, res) => {
   if (!req.body.priceListId || !req.body.sellerId || !req.body.saleDate || !req.body.issueTime) {
@@ -90,6 +92,50 @@ exports.deleteAll = (req, res) => {
     .catch(err => {
       res.status(500).send({
         message: err.message || "Some error occurred while removing all sales."
+      });
+    });
+};
+
+// ЛР 12 (5): Получить все продажи заданного покупателя (маппинг на модель Sale)
+exports.getByCustomer = (req, res) => {
+  const customerId = req.params.customerId;
+
+  db.sequelize
+    .query(
+      "SELECT s.* FROM sales s WHERE s.customer_id = :customerId ORDER BY s.sale_date DESC, s.issue_time DESC",
+      {
+        model: Sale,
+        mapToModel: true,
+        replacements: { customerId: customerId },
+        type: QueryTypes.SELECT
+      }
+    )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting sales by customer."
+      });
+    });
+};
+
+// ЛР 12 (6): Получить товарные позиции заданной продажи (маппинг на модель SaleItem)
+exports.getItems = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize
+    .query(
+      "SELECT si.* FROM saleitems si WHERE si.sale_id = :id ORDER BY si.goods_id",
+      {
+        model: SaleItem,
+        mapToModel: true,
+        replacements: { id: id },
+        type: QueryTypes.SELECT
+      }
+    )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting sale items."
       });
     });
 };

@@ -5,6 +5,10 @@ const sequelize = new Sequelize(dbConfig.DB, dbConfig.USER, dbConfig.PASSWORD, {
   host: dbConfig.HOST,
   port: dbConfig.port,
   dialect: dbConfig.dialect,
+  operatorsAliases: false,
+  define: {
+    underscored: true
+  },
   pool: dbConfig.pool
 });
 

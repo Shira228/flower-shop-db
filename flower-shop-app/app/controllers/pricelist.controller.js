@@ -1,5 +1,7 @@
 const db = require("../models");
 const PriceList = db.priceList;
+const Goods = db.goods;
+const { QueryTypes } = require("sequelize");
 const Op = db.Sequelize.Op;
 
 exports.create = (req, res) => {
@@ -82,6 +84,28 @@ exports.deleteAll = (req, res) => {
     .catch(err => {
       res.status(500).send({
         message: err.message || "Some error occurred while removing all price lists."
+      });
+    });
+};
+
+// ЛР 12 (7): Получить все товары, входящие в заданный список цен (маппинг на модель Goods)
+exports.getGoods = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize
+    .query(
+      "SELECT g.* FROM goods g INNER JOIN pricelistitems pli ON pli.goods_id = g.id WHERE pli.price_list_id = :id ORDER BY g.name",
+      {
+        model: Goods,
+        mapToModel: true,
+        replacements: { id: id },
+        type: QueryTypes.SELECT
+      }
+    )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting goods for price list."
       });
     });
 };

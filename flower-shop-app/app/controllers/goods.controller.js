@@ -1,5 +1,7 @@
 const db = require("../models");
 const Goods = db.goods;
+const GoodsGroup = db.goodsGroup;
+const { QueryTypes } = require("sequelize");
 const Op = db.Sequelize.Op;
 
 exports.create = (req, res) => {
@@ -87,6 +89,77 @@ exports.deleteAll = (req, res) => {
     .catch(err => {
       res.status(500).send({
         message: err.message || "Some error occurred while removing all goods."
+      });
+    });
+};
+
+// ЛР 12 (1): Получить название категории товара с заданным id
+exports.getGoodsGroupName = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize
+    .query(
+      "SELECT gg.name FROM goodsgroups gg LEFT JOIN goods g ON gg.id = g.goods_group_id WHERE g.id = :id",
+      {
+        replacements: { id: id },
+        type: QueryTypes.SELECT
+      }
+    )
+    .then(result => {
+      res.send({
+        name: result[0] && result[0].name ? result[0].name : "NO_NAME_ERROR"
+      });
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting goodsgroup name."
+      });
+    });
+};
+
+// ЛР 12 (2): Получить полный объект категории товара с маппингом на модель GoodsGroup
+exports.getGoodsGroup = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize
+    .query(
+      "SELECT gg.* FROM goodsgroups gg LEFT JOIN goods g ON gg.id = g.goods_group_id WHERE g.id = :id",
+      {
+        model: GoodsGroup,
+        mapToModel: true,
+        replacements: { id: id },
+        type: QueryTypes.SELECT
+      }
+    )
+    .then(result => {
+      if (result[0]) res.send(result[0]);
+      else res.status(404).send({ message: `GoodsGroup for Goods id=${id} not found.` });
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting goodsgroup."
+      });
+    });
+};
+
+// ЛР 12 (3): Получить все товары заданной группы (маппинг на модель Goods)
+exports.getByGroup = (req, res) => {
+  const groupId = req.params.groupId;
+
+  db.sequelize
+    .query(
+      "SELECT g.* FROM goods g WHERE g.goods_group_id = :groupId ORDER BY g.name",
+      {
+        model: Goods,
+        mapToModel: true,
+        replacements: { groupId: groupId },
+        type: QueryTypes.SELECT
+      }
+    )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting goods by group."
       });
     });
 };

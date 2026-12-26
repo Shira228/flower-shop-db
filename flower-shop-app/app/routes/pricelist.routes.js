@@ -2,6 +2,10 @@ module.exports = app => {
   const controller = require("../controllers/pricelist.controller.js");
   var router = require("express").Router();
 
+  // Нестандартный запрос ЛР 12
+  router.get("/:id/goods", controller.getGoods);
+
+  // Стандартные CRUD-маршруты
   router.post("/", controller.create);
   router.get("/", controller.findAll);
   router.get("/:id", controller.findOne);
